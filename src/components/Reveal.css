@@ -12,7 +12,7 @@
   font-weight: 700;
   font-size: clamp(34px, 5vw, 62px);
   margin: 16px 0 10px;
-  color: var(--white);
+  color: var(--text);
 }
 
 .reveal__subtitle {
@@ -53,6 +53,7 @@
   left: 24%;
   width: 52%;
   height: 52%;
+  filter: var(--logo-filter); /* the emblem file is white → dark ink in light mode */
 }
 
 @media (max-width: 600px) {

@@ -1,5 +1,7 @@
 import { useRef, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { divisions } from '../data/divisions.js'
+import { useLang } from '../context/LangContext.jsx'
 import './Join.css'
 
 // 1. Go to https://formspree.io and sign up with issramrabet@gmail.com
@@ -7,10 +9,14 @@ import './Join.css'
 // 3. Paste it below. Every registration will be emailed to you.
 const FORM_ENDPOINT = 'https://formspree.io/f/xkjolppj'
 
+const EMPTY = { firstName: '', lastName: '', email: '', filiere: '', message: '', divisions: [] }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export default function Join() {
+  const { t, tr, lang } = useLang()
   const videoRef = useRef(null)
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', filiere: '' })
-  const [status, setStatus] = useState('idle') // idle | sending | sent | invalid | error | config-error
+  const [form, setForm] = useState(EMPTY)
+  const [status, setStatus] = useState('idle') // idle | sending | sent | invalid | bad-email | error | config-error
 
   useEffect(() => {
     videoRef.current?.play().catch(() => {
@@ -20,6 +26,13 @@ export default function Join() {
 
   function update(field) {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
+  }
+
+  function toggleDivision(id) {
+    setForm((f) => ({
+      ...f,
+      divisions: f.divisions.includes(id) ? f.divisions.filter((d) => d !== id) : [...f.divisions, id],
+    }))
   }
 
   async function handleSubmit(e) {
@@ -35,7 +48,10 @@ export default function Join() {
       setStatus('invalid')
       return
     }
-
+    if (!EMAIL_RE.test(data.email)) {
+      setStatus('bad-email')
+      return
+    }
     if (FORM_ENDPOINT.includes('YOUR_FORM_ID')) {
       setStatus('config-error')
       return
@@ -46,20 +62,36 @@ export default function Join() {
       const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, submittedAt: new Date().toISOString() }),
+        body: JSON.stringify({
+          ...data,
+          // readable in the notification email (always in English so you can sort them)
+          divisions: form.divisions.map((id) => divisions.find((d) => d.id === id).name.en).join(', ') || '—',
+          message: form.message.trim() || '—',
+          siteLanguage: lang,
+          submittedAt: new Date().toISOString(),
+        }),
       })
 
       if (!res.ok) throw new Error('Request failed')
 
       setStatus('sent')
-      setForm({ firstName: '', lastName: '', email: '', filiere: '' })
+      setForm(EMPTY)
     } catch {
       setStatus('error')
     }
   }
 
+  const messages = {
+    invalid: ['error', t('join.invalid')],
+    'bad-email': ['error', t('join.badEmail')],
+    error: ['error', t('join.error')],
+    'config-error': ['error', t('join.configError')],
+    sent: ['ok', t('join.ok')],
+  }
+  const message = messages[status]
+
   return (
-    <section id="join" className="join video-background-wrapper">
+    <section id="join" className="join video-background-wrapper on-dark">
       <video ref={videoRef} className="video-background" autoPlay muted loop playsInline>
         <source src="/images/video2.mp4" type="video/mp4" />
       </video>
@@ -73,28 +105,33 @@ export default function Join() {
           transition={{ duration: 0.7 }}
           className="join__intro"
         >
-          <h2 className="section-heading join__title">Take a seat on the grid</h2>
-          <p className="join__text">Three fields, one email — that&rsquo;s it.</p>
+          <h2 className="section-heading join__title">{t('join.title')}</h2>
+          <p className="join__text">{t('join.text')}</p>
         </motion.div>
 
         <motion.form
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, delay: 0.1 }}
           className="join__form"
           onSubmit={handleSubmit}
+          noValidate
         >
           <div className="join__row">
             <input
               className="join__input"
-              placeholder="First name"
+              placeholder={t('join.firstName')}
+              aria-label={t('join.firstName')}
+              autoComplete="given-name"
               value={form.firstName}
               onChange={update('firstName')}
             />
             <input
               className="join__input"
-              placeholder="Last name"
+              placeholder={t('join.lastName')}
+              aria-label={t('join.lastName')}
+              autoComplete="family-name"
               value={form.lastName}
               onChange={update('lastName')}
             />
@@ -102,14 +139,17 @@ export default function Join() {
           <input
             className="join__input"
             type="email"
-            placeholder="Email address"
+            placeholder={t('join.email')}
+            aria-label={t('join.email')}
+            autoComplete="email"
             value={form.email}
             onChange={update('email')}
           />
           <input
             className="join__input"
             list="filiere-options"
-            placeholder="Filière (e.g. Génie Mécanique)"
+            placeholder={t('join.filiere')}
+            aria-label={t('join.filiere')}
             value={form.filiere}
             onChange={update('filiere')}
           />
@@ -121,26 +161,34 @@ export default function Join() {
             <option value="Génie Industriel" />
           </datalist>
 
+          <fieldset className="join__divisions">
+            <legend>{t('join.divisions')}</legend>
+            <div className="join__chips">
+              {divisions.map((d) => (
+                <label key={d.id} className="chip">
+                  <input type="checkbox" checked={form.divisions.includes(d.id)} onChange={() => toggleDivision(d.id)} />
+                  <span>{tr(d.short)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <textarea
+            className="join__input join__textarea"
+            rows="3"
+            placeholder={t('join.message')}
+            aria-label={t('join.message')}
+            value={form.message}
+            onChange={update('message')}
+          />
+
           <button className="btn btn-primary join__submit" disabled={status === 'sending' || status === 'sent'}>
-            {status === 'sending' ? 'Submitting…' : status === 'sent' ? '✓ You’re in!' : 'Join the Crew →'}
+            {status === 'sending' ? t('join.sending') : status === 'sent' ? t('join.sent') : t('join.submit')}
           </button>
 
-          {status === 'invalid' && (
-            <span className="join__status join__status--error">Fill in all fields to continue.</span>
-          )}
-          {status === 'error' && (
-            <span className="join__status join__status--error">
-              Something went wrong. Check your connection and try again.
-            </span>
-          )}
-          {status === 'config-error' && (
-            <span className="join__status join__status--error">
-              Form isn&rsquo;t connected yet — set FORM_ENDPOINT in Join.jsx (see the comment at the top).
-            </span>
-          )}
-          {status === 'sent' && (
-            <span className="join__status join__status--ok">Welcome aboard — check your inbox soon.</span>
-          )}
+          <span className={`join__status ${message ? `join__status--${message[0]}` : ''}`} role="status" aria-live="polite">
+            {message ? message[1] : ''}
+          </span>
         </motion.form>
       </div>
     </section>

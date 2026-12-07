@@ -1,191 +1,123 @@
 # ENISo AUTO-Crew — Website
 
-A React + Vite site for the club: carbon black / red / white, a proximity-reveal
-car unveil, a swipeable crew carousel, a join form, and a contact section.
+A React + Vite site for the club. Carbon black / red / white, **English + French**,
+**dark + light mode**, a projects section with a picture/video slot per project,
+and a "driver-card" board wall.
 
 ## 1. Install & run
 
-You need [Node.js](https://nodejs.org) (LTS, 18+) installed. Then, in this folder:
+You need [Node.js](https://nodejs.org) (LTS, 18+). In this folder:
 
 ```bash
 npm install
-npm run dev
+npm run dev        # opens http://localhost:5173 — edits update live
+npm run build      # creates dist/ — upload its contents to any static host
+npm run preview    # test the built site locally
 ```
 
-This opens the site at `http://localhost:5173`. Edit any file in `src/` and the
-page updates live.
+No extra packages are needed for the language / theme / projects features.
 
-To build the final static site (what you'll actually deploy):
+## 2. Language (EN / FR)
 
-```bash
-npm run build
-```
+- The **EN | FR** switch is in the navbar. First visit uses the browser's language
+  (English browsers → EN, everything else → FR); after that the visitor's choice is remembered.
+- **Interface text** (buttons, headings, form labels): `src/i18n/translations.js`.
+  Every key exists twice, once under `en` and once under `fr`.
+  In a component: `const { t } = useLang()` → `t('nav.projects')`.
+- **Content text** (projects, board roles, news, FAQ, divisions) is translated inside
+  its own data file as `{ en: '…', fr: '…' }`.
+- Missing a translation? In `npm run dev` the browser console prints
+  `Missing translation key: …`.
 
-This creates a `dist/` folder — upload its contents to any static host
-(Netlify, Vercel, GitHub Pages, your own server). `npm run preview` lets you
-check the build locally first.
+## 3. Dark / light mode
 
-## 2. Where to put your images
+- The sun/moon button in the navbar switches it; the choice is remembered. Default = dark.
+  (To follow the visitor's system setting instead, edit the small script in `index.html`.)
+- Colors are CSS variables at the top of `src/index.css`. They use the same names as the
+  club-site style guide: `--bg --bg-2 --card --text --muted --accent --border`.
+  Dark values are in `:root`, light values in `:root[data-theme='light']`.
+  Old names (`--carbon`, `--white`, `--red`…) still work as aliases.
+- Sections built on dark photos/videos (Hero, ENISo, Join) stay dark in light mode on
+  purpose — add the class `on-dark` to any element that should do the same.
+- Your logo files are **white**; in light mode they are automatically flipped to dark
+  with a CSS filter (`--logo-filter`). If you make a dark version of the logo, remove
+  that filter.
 
-Everything lives under `public/images/`. Filenames must match exactly
-(all lowercase, as below) — the code already references these paths.
+## 4. Projects — adding a picture or a demo video
 
-| What | Path | Notes |
-|---|---|---|
-| Club logo (navbar + footer) | `public/images/logo.png` | Transparent background, square-ish |
-| Covered car — big hero visual | `public/images/car.png` | **Needs a transparent background** — this now sits directly on the hero, right side, no box/card around it, so a PNG cutout (not a rectangular photo) is what makes that work |
-| Club emblem for the reveal | `public/images/crew-logo.png` | Transparent background — this fades in over the car as the cursor gets close |
-| ENISo background photo | `public/images/eniso.jpg` | Wide/landscape works best |
-| 11 crew member photos | `public/images/crew/<file>.jpg` | See exact filenames below |
-
-The car reveal now lives in the **Hero** (first section), not the About
-section — title on the left, big car on the right, `src/components/Hero.jsx`
-/ `Hero.css`. If your `car.png` still has a background (not transparent),
-cut it out first — otherwise you'll see a rectangle instead of a floating
-car.
-
-Crew photo filenames (must match `src/data/crew.js` exactly):
+Edit nothing in the code. Drop files in the project's folder:
 
 ```
-mahar-fkih-hassen.jpg
-isra-nasr.jpg
-sirine-cherni.jpg
-ahmed-ben-mechria.jpg
-arwa-wardi.jpg
-issra-mrabet.jpg
-malak-chartaoui.jpg
-ahmed-cherif.jpg
-edriss-amamou.jpg
-houssem-ksibi.jpg
-farouk-mastouri.jpg
+src/assets/projects/<project-name>/cover.jpg   ← picture on the card
+src/assets/projects/<project-name>/demo.mp4    ← video shown when the card is opened
 ```
 
-If you'd rather use different filenames or `.png`/`.webp`, just update the
-paths in `src/data/crew.js` and the `src/components/*.jsx` files that
-reference `logo.png` / `car.jpg` / `crew-logo.png` / `eniso.jpg`.
+Full details (sizes, formats, YouTube option) are in `src/assets/projects/README.md`.
+Project names, descriptions and tools: `src/data/projects.js`.
+While running `npm run dev`, projects without media show the exact file path to use.
 
-Until real images are dropped in, those spots will just show as empty/broken
-images — everything else (layout, effects, text) works immediately.
+> ⚠ `smart-vehicle-dashboard` and `cad-fundamentals` have **placeholder descriptions** —
+> check them and add the tools you used (look for `TODO` in `projects.js`).
 
-## 3. Custom cursor (car icon)
+## 5. The Board
 
-This is wired up in **`src/index.css`**, at the top of the file:
+`src/data/board.js` — name, role (EN + FR), photo and `fit`.
 
-```css
-body {
-  cursor: url('/images/cursors/car-cursor.png') 0 0, auto;
-}
+- The **first** member gets the large tile (the President). Order in the file = order on the page.
+- Photos: `public/images/crew/<file>.jpg` (same files as before).
+- `fit: { z, x, y }` zooms/shifts a photo so every face has the same size and position,
+  whatever the original framing. For a new member start with `{ z: 1, x: 0, y: 0 }`
+  and adjust until the face sits in the upper-middle of the tile.
 
-a,
-button,
-[role='button'] {
-  cursor: url('/images/cursors/car-pointer.png') 16 16, pointer;
-}
-```
+## 6. Other content
 
-Drop your two images here:
+| What | Where |
+|---|---|
+| Club description, mission / method / community | `src/i18n/translations.js` (`about.*`) |
+| Team photo in About | `public/images/team.jpg` |
+| ENISo paragraph | `src/i18n/translations.js` (`eniso.*`) |
+| Divisions | `src/data/divisions.js` |
+| News & events | `src/data/news.js` |
+| FAQ | `src/data/faq.js` |
+| Achievements | `src/data/achievements.js` — the section stays **hidden until you add an entry** |
+| Social links + labels | `src/data/socials.js` (feeds Contact, News and the footer) |
+| Order of sections | `src/App.jsx` |
 
-```
-public/images/cursors/car-cursor.png    ← default cursor (everywhere)
-public/images/cursors/car-pointer.png   ← shown over links/buttons
-```
+## 7. Images
 
-### Required dimensions — read this before making the images
+Everything else lives in `public/images/`:
 
-Browser cursor images are not like normal `<img>` tags — they have hard
-technical limits:
+| What | Path |
+|---|---|
+| Logo (navbar + footer) | `logo.png` — white, transparent background |
+| Club emblem (reveal) | `crew-logo.png` — white, transparent background |
+| Covered car | `car.png` — transparent background |
+| ENISo background photo | `eniso.jpg` |
+| Hero / Join videos | `video.mp4` / `video2.mp4` |
+| Team photo (About) | `team.jpg` |
+| Board photos | `crew/<name>.jpg` |
+| Custom cursor | `cursors/car-cursor.png`, `cursors/car-pointer.png` — 32×32 px PNG, transparent |
 
-- **Use exactly 32×32px.** This is the one size every browser (Chrome,
-  Firefox, Safari, Edge) renders reliably and crisply. Some browsers support
-  up to 128×128, but Safari silently falls back to the default arrow above
-  32×32, so don't risk it.
-- **Format: PNG, with a transparent background.** No white/black square
-  behind the car shape.
-- **Keep file size tiny** (a few KB) — it has to load instantly.
-- **The two numbers after the URL are the "hotspot"** — the exact pixel in
-  your image that counts as the click point:
-  - `car-cursor.png` uses `0 0`, meaning the very top-left pixel is the
-    click point. That's fine for a car graphic where you don't need
-    pixel-precise clicking (it's just the default roaming cursor).
-  - `car-pointer.png` uses `16 16`, the center of a 32×32 image — better for
-    something you'll actually click with, like a steering wheel icon or a
-    small flag, since the center is the most intuitive "this is where I'm
-    clicking" point.
-  - If your design has an obvious "tip" (like a car's front bumper), you can
-    set the hotspot to that pixel instead, e.g. `4 16`.
+## 8. Join form
 
-If an image fails to load or isn't square/32×32, the browser just falls back
-to `auto`/`pointer` — nothing breaks, it just won't look custom.
+`src/components/Join.jsx` sends registrations to Formspree (`FORM_ENDPOINT` at the top).
+Each email now also contains the divisions the person picked and their message.
 
-## 4. How the effects work
-
-- **Car reveal (`Hero.jsx`)** — tracks the cursor over a padded zone around
-  the big car image on the right of the first section. The club emblem
-  (`crew-logo.png`) is layered on top of the car, masked by a soft circle
-  that follows the cursor and fades in as you get closer to the image's
-  center. Move away and it fades back to just the car. No box or background
-  sits behind it — it's rendered directly on the hero.
-- **Crew carousel (`Crew.jsx`)** — a horizontal track you can drag/swipe
-  (mouse or touch) or move with the arrow buttons / dot indicators. Built
-  with plain state + `framer-motion`'s spring animation, no extra library.
-- **Hero title** — each letter animates in on load (`Hero.jsx`).
-- **Contact fan (`Contact.jsx`)** — the four social badges fan out and lift
-  on hover, with a lightweight particle canvas (`Particles.jsx`) drifting
-  behind them.
-- Scroll-in animations across sections use `framer-motion`'s `whileInView`.
-
-## 5. Editing content
-
-- **Club description**: `src/components/About.jsx`
-- **ENISo paragraph**: `src/components/EnisoIntro.jsx` (placeholder copy —
-  edit freely)
-- **Crew members / roles**: `src/data/crew.js`
-- **Social links** (Instagram, Facebook, WhatsApp, Email + labels): 
-  `src/data/socials.js` — this feeds both the Contact section and the footer,
-  so you only need to change URLs in one place
-- **Colors / fonts**: CSS variables at the top of `src/index.css`
-  (`--carbon`, `--red`, `--white`, `--font-display`, etc.)
-
-## 6. Making the forms actually send something
-
-Right now, the "Join the Crew" form and the "Send a message" form in Contact
-are front-end only — they just show a success message locally, they don't
-email anyone. To actually receive submissions, wire one of these in:
-
-- [Formspree](https://formspree.io) — easiest, no backend needed, free tier
-- [EmailJS](https://www.emailjs.com) — sends straight from the browser
-- Your own small backend endpoint, if you have one
-
-Both forms are isolated in `src/components/Join.jsx` and
-`src/components/Contact.jsx` — the `handleSubmit`/`handleSend` functions are
-where you'd swap the `setTimeout` mock for a real `fetch(...)` call.
-
-## 7. Project structure
+## 9. Project structure
 
 ```
-eniso-auto-crew/
-├─ index.html
-├─ package.json
-├─ vite.config.js
-├─ public/
-│  └─ images/          ← put your photos here (see table above)
-│     └─ crew/
-└─ src/
-   ├─ main.jsx
-   ├─ App.jsx
-   ├─ index.css         ← colors, fonts, shared utility classes
-   ├─ data/
-   │  ├─ crew.js
-   │  └─ socials.js
-   └─ components/
-      ├─ Navbar.jsx / .css
-      ├─ Hero.jsx / .css
-      ├─ About.jsx / .css        (car reveal)
-      ├─ EnisoIntro.jsx / .css
-      ├─ Crew.jsx / .css         (carousel)
-      ├─ Join.jsx / .css         (registration form)
-      ├─ Contact.jsx / .css      (socials fan + message form)
-      ├─ Particles.jsx
-      ├─ SocialIcons.jsx
-      └─ Footer.jsx / .css
+index.html                 ← sets the saved theme before first paint
+public/images/             ← logo, car, videos, board photos, team photo, cursors
+src/
+├─ main.jsx · App.jsx · index.css
+├─ context/                LangContext.jsx · ThemeContext.jsx
+├─ i18n/                   translations.js
+├─ assets/projects/        <project-name>/cover.jpg + demo.mp4
+├─ data/                   board · projects · projectMedia · divisions · news · faq · achievements · socials
+└─ components/
+   ├─ Navbar · Toggles (language + theme)
+   ├─ Hero · About · Divisions · Projects · EnisoIntro
+   ├─ Board · News · Achievements · Faq
+   ├─ Join · Contact · Reveal · Footer
+   └─ SectionHeader · DivisionIcon · Particles · SocialIcons
 ```

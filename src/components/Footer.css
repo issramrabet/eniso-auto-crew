@@ -1,5 +1,5 @@
 .footer {
-  background: var(--carbon);
+  background: var(--bg);
   border-top: 1px solid var(--border);
 }
 
@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 40px 0 24px;
+  padding: 40px clamp(20px, 5vw, 64px) 24px;
 }
 
 .footer__brand {
@@ -18,23 +18,25 @@
   gap: 12px;
   font-family: var(--font-display);
   font-weight: 700;
+  color: var(--text);
 }
 
 .footer__logo {
   height: 30px;
   width: 30px;
   object-fit: contain;
+  filter: var(--logo-filter);
 }
 
 .footer__links {
   display: flex;
-  gap: 22px;
+  gap: 8px 22px;
   flex-wrap: wrap;
 }
 
 .footer__links a {
   text-decoration: none;
-  color: var(--steel);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
@@ -42,7 +44,7 @@
 }
 
 .footer__links a:hover {
-  color: var(--red);
+  color: var(--accent-ink);
 }
 
 .footer__socials {
@@ -51,7 +53,7 @@
 }
 
 .footer__socials a {
-  color: var(--steel);
+  color: var(--muted);
   transition: color 0.15s ease;
 }
 
@@ -61,14 +63,18 @@
 }
 
 .footer__socials a:hover {
-  color: var(--red);
+  color: var(--accent-ink);
 }
 
 .footer__legal {
-  padding: 18px 0 34px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 18px clamp(20px, 5vw, 64px) 34px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
-  color: var(--steel);
+  color: var(--muted);
   border-top: 1px solid var(--border);
 }

@@ -1,10 +1,12 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useLang } from '../context/LangContext.jsx'
 import './Hero.css'
 
 const title = 'ENISo AUTO-Crew'
 
 export default function Hero() {
+  const { t } = useLang()
   const videoRef = useRef(null)
 
   useEffect(() => {
@@ -14,7 +16,7 @@ export default function Hero() {
   }, [])
 
   return (
-    <section id="top" className="hero carbon-texture video-background-wrapper">
+    <section id="top" className="hero carbon-texture video-background-wrapper on-dark">
       <video
         ref={videoRef}
         className="video-background"
@@ -63,10 +65,10 @@ export default function Hero() {
             className="hero__cta"
           >
             <a href="#join" className="btn btn-primary">
-              Join The Grid
+              {t('hero.join')}
             </a>
-            <a href="#crew" className="btn btn-outline btn-outline--crew">
-              Meet The Crew
+            <a href="#projects" className="btn btn-outline btn-outline--crew">
+              {t('hero.projects')}
             </a>
           </motion.div>
         </div>
@@ -78,7 +80,7 @@ export default function Hero() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4, duration: 0.6 }}
       >
-        <span>Scroll</span>
+        <span>{t('hero.scroll')}</span>
         <div className="hero__scroll-line" />
       </motion.div>
     </section>

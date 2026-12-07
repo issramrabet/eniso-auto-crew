@@ -1,4 +1,5 @@
 // Edit the urls below to point to your real accounts.
+// This feeds the Contact section, the News "follow" box and the footer.
 export const socials = [
   {
     key: 'instagram',
@@ -6,7 +7,7 @@ export const socials = [
     url: 'https://www.instagram.com/enis_auto_crew/',
     bg: 'linear-gradient(135deg, #833ab4 0%, #e1306c 55%, #f77737 100%)',
     border: 'rgba(225,48,108,0.38)',
-    label: '@your_club_handle',
+    label: '@enis_auto_crew',
   },
   {
     key: 'facebook',
@@ -22,7 +23,7 @@ export const socials = [
     url: 'https://wa.me/21622610951',
     bg: 'linear-gradient(135deg, #25d366 0%, #128c7e 100%)',
     border: 'rgba(37,211,102,0.38)',
-    label: '+216 00 000 000',
+    label: '+216 22 610 951',
   },
   {
     key: 'email',

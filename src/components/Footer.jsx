@@ -1,5 +1,6 @@
 import { socials } from '../data/socials.js'
 import { InstagramIcon, FacebookIcon, WhatsAppIcon, EmailIcon } from './SocialIcons.jsx'
+import { useLang } from '../context/LangContext.jsx'
 import './Footer.css'
 
 const icons = {
@@ -11,21 +12,34 @@ const icons = {
 
 const year = new Date().getFullYear()
 
+const links = [
+  { href: '#about', key: 'nav.club' },
+  { href: '#projects', key: 'nav.projects' },
+  { href: '#eniso', key: 'footer.eniso' },
+  { href: '#board', key: 'nav.board' },
+  { href: '#news', key: 'nav.news' },
+  { href: '#faq', key: 'nav.faq' },
+  { href: '#join', key: 'nav.join' },
+  { href: '#contact', key: 'nav.contact' },
+]
+
 export default function Footer() {
+  const { t } = useLang()
+
   return (
     <footer className="footer">
       <div className="container footer__inner">
         <div className="footer__brand">
-          <img src="/images/logo.png" alt="ENISo AUTO-Crew logo" className="footer__logo" />
+          <img src="/images/logo.png" alt="" className="footer__logo" />
           <span>ENISo AUTO-Crew</span>
         </div>
 
-        <nav className="footer__links">
-          <a href="#about">The Club</a>
-          <a href="#eniso">ENISo</a>
-          <a href="#crew">The Crew</a>
-          <a href="#join">Join The Grid</a>
-          <a href="#contact">Contact</a>
+        <nav className="footer__links" aria-label="Footer">
+          {links.map((l) => (
+            <a key={l.href} href={l.href}>
+              {t(l.key)}
+            </a>
+          ))}
         </nav>
 
         <div className="footer__socials">
@@ -41,7 +55,8 @@ export default function Footer() {
       </div>
 
       <div className="footer__legal container">
-        © {year} ENISo AUTO-Crew. All rights reserved. Built by the crew, for the crew.
+        <span>{t('footer.legal', { year })}</span>
+        <span>{t('footer.address')}</span>
       </div>
     </footer>
   )

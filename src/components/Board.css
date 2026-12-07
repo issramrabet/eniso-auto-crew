@@ -1,0 +1,192 @@
+/* ═════════════════════════════════════════════════════════════════════════
+   THE BOARD — a wall of "driver cards".
+   Every headshot has the same red (#ac1d21) backdrop, so the tiles join up
+   into one red wall; the President gets a double-size tile.
+   Grid math: 4 cols = lead 2×2 + 10 tiles + CTA(2) → no gaps.
+              3 cols = lead 2×2 + 10 tiles + CTA(1) → no gaps.
+              2 cols = lead full row + 10 tiles + CTA(2).
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.board__wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 1.4vw, 18px);
+}
+
+.bm {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ac1d21; /* identical to the photo backdrop */
+}
+
+.bm--lead {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+
+/* ── Photo: per-member zoom/shift comes from data/board.js ─────────────── */
+.bm__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(var(--tx), var(--ty)) scale(var(--z));
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: -1;
+}
+
+.bm:hover .bm__photo {
+  transform: translate(var(--tx), var(--ty)) scale(calc(var(--z) * 1.045));
+}
+
+/* ── Name plate: slanted top edge, red rim ─────────────────────────────── */
+.bm__plate {
+  --cut: clamp(16px, 2.2vw, 28px);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--cut) + 12px) clamp(12px, 1.3vw, 18px) clamp(12px, 1.3vw, 16px);
+}
+
+.bm__plate::before,
+.bm__plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.bm__plate::before {
+  background: var(--accent);
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+}
+
+.bm__plate::after {
+  background: #0b0b0e;
+  clip-path: polygon(0 calc(var(--cut) + 3px), 100% 3px, 100% 100%, 0 100%);
+}
+
+.bm__first {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(242, 242, 240, 0.72);
+  line-height: 1.2;
+}
+
+.bm__last {
+  margin: 2px 0 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 2.1vw, 1.95rem);
+  line-height: 0.98;
+  color: #f2f2f0;
+}
+
+.bm__role {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  min-height: 2.6em; /* reserve two lines → name plates line up across a row */
+  color: #ff6a78;
+}
+
+/* President */
+.bm--lead .bm__plate {
+  --cut: clamp(24px, 4vw, 46px);
+  padding-left: clamp(18px, 2.4vw, 32px);
+  padding-right: clamp(18px, 2.4vw, 32px);
+  padding-bottom: clamp(18px, 2.2vw, 30px);
+}
+.bm--lead .bm__first {
+  font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+}
+.bm--lead .bm__last {
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
+}
+.bm--lead .bm__role {
+  font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+  min-height: 0;
+}
+
+/* ── "Join us" tile ────────────────────────────────────────────────────── */
+.bm--cta {
+  grid-column: span 2;
+  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 2.4vw, 32px);
+  border: 1.5px dashed var(--border-strong);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, var(--hatch) 14px 15px);
+  color: var(--text);
+}
+
+.bm__cta-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  line-height: 0.98;
+}
+
+.bm__cta-text {
+  margin: 0 0 8px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .board__wall {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .bm--cta {
+    grid-column: span 1;
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (max-width: 620px) {
+  .board__wall {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bm {
+    aspect-ratio: 4 / 5.4;
+  }
+  .bm__plate {
+    --cut: 14px;
+    padding-top: calc(var(--cut) + 9px);
+  }
+  .bm--lead {
+    grid-column: span 2;
+    grid-row: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .bm--lead .bm__plate {
+    --cut: 24px;
+  }
+  .bm--cta {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    min-height: 200px;
+  }
+  .bm__last {
+    font-size: 1.35rem;
+  }
+  .bm__role {
+    font-size: 0.72rem;
+  }
+}

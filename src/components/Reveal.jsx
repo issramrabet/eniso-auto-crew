@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { useLang } from '../context/LangContext.jsx'
 import './Reveal.css'
 
 export default function Reveal() {
+  const { t } = useLang()
   const wrapRef = useRef(null)
   // 0 = cursor far away (car fully shown) → 1 = cursor centered (car fully gone, emblem shown)
   const [proximity, setProximity] = useState(0)
@@ -28,8 +30,8 @@ export default function Reveal() {
     <section id="reveal" className="reveal carbon-texture">
       <div className="container reveal__header">
      
-        <h2 className="reveal__title">Build. Innovate. Accelerate.</h2>
-        <p className="reveal__subtitle">Get close. See what we're building.</p>
+        <h2 className="reveal__title">{t('reveal.title')}</h2>
+        <p className="reveal__subtitle">{t('reveal.subtitle')}</p>
       </div>
 
       <motion.div
@@ -45,7 +47,7 @@ export default function Reveal() {
         {/* Club emblem — revealed as the car fades out */}
         <img
           src="/images/crew-logo.png"
-          alt="ENISo AUTO-Crew emblem"
+          alt={t('reveal.emblemAlt')}
           className="reveal__emblem"
           style={{ opacity: proximity }}
         />
@@ -53,7 +55,7 @@ export default function Reveal() {
         {/* Covered car — fades away completely as the cursor approaches */}
         <img
           src="/images/car.png"
-          alt="Covered car, ready to be unveiled"
+          alt={t('reveal.carAlt')}
           className="reveal__car"
           style={{ opacity: 1 - proximity }}
         />

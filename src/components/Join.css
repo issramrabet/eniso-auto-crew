@@ -4,7 +4,7 @@
   overflow: hidden;
 }
 
-/* Video background, same behavior as the Hero one */
+/* Video background, same behavior as the Hero one (Hero.jsx uses these too) */
 .video-background-wrapper {
   position: relative;
   overflow: hidden;
@@ -48,17 +48,19 @@
 }
 
 .join__title {
-  font-size: clamp(30px, 3.6vw, 44px);
-  margin: 18px 0 14px;
+  font-size: clamp(34px, 4vw, 52px);
+  margin: 0 0 14px;
 }
 
 .join__text {
-  color: var(--steel);
+  color: var(--muted);
   font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 44ch;
 }
 
 .join__form {
-  background: var(--carbon-2);
+  background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 32px;
@@ -74,10 +76,11 @@
 
 .join__input {
   flex: 1;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   border-radius: 8px;
-  color: var(--white);
+  color: var(--text);
   padding: 13px 16px;
   font-size: 0.95rem;
   font-family: var(--font-body);
@@ -85,8 +88,77 @@
   transition: border-color 0.15s ease;
 }
 
+.join__input::placeholder {
+  color: var(--muted);
+}
+
 .join__input:focus {
-  border-color: var(--red);
+  border-color: var(--accent);
+}
+
+.join__textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+/* Division chips (checkboxes styled as pills) */
+.join__divisions {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.join__divisions legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.join__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.chip span {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:hover span {
+  border-color: var(--accent);
+}
+
+.chip input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
 }
 
 .join__submit {
@@ -95,6 +167,7 @@
 }
 
 .join__status {
+  min-height: 1.2em;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
@@ -114,5 +187,8 @@
   }
   .join__row {
     flex-direction: column;
+  }
+  .join__form {
+    padding: 24px;
   }
 }

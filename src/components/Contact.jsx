@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Particles from './Particles.jsx'
 import { InstagramIcon, FacebookIcon, WhatsAppIcon, EmailIcon } from './SocialIcons.jsx'
 import { socials } from '../data/socials.js'
+import { useLang } from '../context/LangContext.jsx'
 import './Contact.css'
 
 const icons = {
@@ -21,41 +22,13 @@ const fanPositions = [
 ]
 
 export default function Contact() {
+  const { t } = useLang()
   const [hoveredId, setHoveredId] = useState(null)
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [sendState, setSendState] = useState('idle')
-
-  function handleSend() {
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setSendState('error')
-      return
-    }
-    setSendState('sending')
-    // NOTE: front-end only mock — wire to a real form endpoint (see README.md)
-    setTimeout(() => {
-      setSendState('sent')
-      setName('')
-      setEmail('')
-      setMessage('')
-    }, 1400)
-  }
-
   return (
     <section id="contact" className="contact">
       <Particles />
 
       <div className="container contact__inner">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          
-        </motion.div>
-
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -117,7 +90,7 @@ export default function Contact() {
           transition={{ duration: 0.7 }}
           className="section-heading contact__title"
         >
-          Find <span className="contact__title-accent">us on</span>
+          {t('contact.titleA')} <span className="contact__title-accent">{t('contact.titleB')}</span>
         </motion.h2>
 
         <motion.p
@@ -127,12 +100,9 @@ export default function Contact() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="contact__blurb"
         >
-          Curious about the club, a partnership, or joining a team? Reach out — we
-          reply from the paddock, not a call center.
+          {t('contact.blurb')}
         </motion.p>
 
-        
-           
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -140,16 +110,9 @@ export default function Contact() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="contact__location"
         >
-          Sousse, Tunisia
+          {t('contact.location')}
         </motion.div>
       </div>
     </section>
   )
-}
-
-function statusText(s) {
-  if (s === 'error') return '⚠ Please fill all fields.'
-  if (s === 'sending') return 'Sending…'
-  if (s === 'sent') return '✅ Message delivered!'
-  return ''
 }

@@ -1,18 +1,79 @@
-:root {
-  --carbon: #0a0a0c;
-  --carbon-2: #131316;
-  --carbon-3: #1c1c20;
-  --red: #e2001a;
-  --red-dim: #7a0010;
-  --white: #f2f2f0;
-  --steel: #8a8a90;
+/* ═════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   Same names as the club-site STYLE-GUIDE (--bg --text --muted --accent
+   --card --border) so everyone on the team speaks the same language.
+   Dark is the default; <html data-theme="light"> switches the whole site.
+   Old names (--carbon, --white, --steel, --red …) are kept as aliases.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* DARK — also applied to any element with .on-dark (video / photo sections
+   stay dark in light mode, because their media is dark). */
+:root,
+.on-dark {
+  --bg: #0a0a0c;
+  --bg-2: #131316;
+  --card: #1c1c20;
+  --text: #f2f2f0;
+  --muted: #8a8a90;
+  --accent: #e2001a;
+  --accent-ink: #ff4d5f; /* red used for small text — lighter for contrast */
+  --accent-dim: #7a0010;
+  --on-accent: #ffffff;
   --border: rgba(242, 242, 240, 0.1);
-  --border-red: rgba(226, 0, 26, 0.4);
+  --border-strong: rgba(242, 242, 240, 0.24);
+  --border-accent: rgba(226, 0, 26, 0.4);
+  --glass: rgba(10, 10, 12, 0.86);
+  --weave: rgba(255, 255, 255, 0.02);
+  --hatch: rgba(242, 242, 240, 0.07);
+  --shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  --logo-filter: none;
+
+  /* legacy aliases (resolved here so they follow the active theme) */
+  --carbon: var(--bg);
+  --carbon-2: var(--bg-2);
+  --carbon-3: var(--card);
+  --white: var(--text);
+  --steel: var(--muted);
+  --red: var(--accent);
+  --red-dim: var(--accent-dim);
+  --border-red: var(--border-accent);
 
   --font-display: 'Big Shoulders Display', sans-serif;
   --font-body: 'Barlow', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+
+  color-scheme: dark;
 }
+
+.on-dark {
+  color: var(--text);
+}
+
+/* LIGHT */
+:root[data-theme='light'] {
+  --bg: #f3f4f6;
+  --bg-2: #e8eaee;
+  --card: #ffffff;
+  --text: #0e0e12;
+  --muted: #565964;
+  --accent: #e2001a;
+  --accent-ink: #c4001a;
+  --accent-dim: #b0001a;
+  --border: rgba(14, 14, 18, 0.12);
+  --border-strong: rgba(14, 14, 18, 0.28);
+  --border-accent: rgba(226, 0, 26, 0.45);
+  --glass: rgba(243, 244, 246, 0.88);
+  --weave: rgba(0, 0, 0, 0.022);
+  --hatch: rgba(14, 14, 18, 0.07);
+  --shadow: 0 24px 50px rgba(14, 14, 18, 0.14);
+  /* the logo files are white — flip them to dark ink on light backgrounds */
+  --logo-filter: invert(1) hue-rotate(180deg);
+  color-scheme: light;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   BASE
+   ═════════════════════════════════════════════════════════════════════════ */
 
 * {
   box-sizing: border-box;
@@ -20,24 +81,28 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px; /* keeps anchored headings clear of the fixed navbar */
+  background: var(--bg);
 }
 
 body {
   margin: 0;
-  background: var(--carbon);
-  color: var(--white);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
   /* Custom car cursor — see public/images/cursors/ and README.md for exact
      dimensions required. The "0 0" is the hotspot (the pixel that counts as
      the actual click point) — top-left corner of the image in this case. */
   cursor: url('/images/cursors/car-cursor.png') 0 0, auto;
 }
 
-/* Swap to a second cursor image over anything clickable. Add more selectors
-   here (e.g. input, textarea) if you want the same cursor on form fields. */
+/* Swap to a second cursor image over anything clickable. */
 a,
 button,
+summary,
+select,
 [role='button'] {
   cursor: url('/images/cursors/car-pointer.png') 16 16, pointer;
 }
@@ -56,55 +121,66 @@ button {
 }
 
 ::selection {
-  background: var(--red);
-  color: var(--white);
+  background: var(--accent);
+  color: #fff;
 }
 
 ::-webkit-scrollbar {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--carbon);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--carbon-3);
+  background: var(--card);
   border-radius: 8px;
-  border: 2px solid var(--red-dim);
+  border: 2px solid var(--accent-dim);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 8px;
+  z-index: 300;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-radius: 4px;
+}
+.skip-link:focus {
+  top: 8px;
 }
 
 /* Carbon fiber weave texture, used as a background layer */
 .carbon-texture {
-  background-color: var(--carbon);
+  background-color: var(--bg);
   background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 5px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 5px);
+    repeating-linear-gradient(45deg, var(--weave) 0px, var(--weave) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(-45deg, var(--weave) 0px, var(--weave) 1px, transparent 1px, transparent 5px);
 }
 
-.sector-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--red);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.sector-label::before {
-  content: '';
-  width: 26px;
-  height: 1px;
-  background: var(--red);
-}
-
-.section-heading {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.005em;
-  line-height: 0.95;
-  color: var(--white);
-}
+/* ═════════════════════════════════════════════════════════════════════════
+   SHARED PIECES
+   ═════════════════════════════════════════════════════════════════════════ */
 
 .container {
   max-width: 1180px;
@@ -112,22 +188,66 @@ button {
   padding: 0 clamp(20px, 5vw, 64px);
 }
 
+.section {
+  padding: clamp(80px, 10vw, 130px) 0;
+}
+
+.section--alt {
+  background: var(--bg-2);
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  color: var(--text);
+}
+
+.section-head {
+  max-width: 720px;
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+
+.section-head__title {
+  font-size: clamp(38px, 5.2vw, 66px);
+  margin: 0 0 16px;
+}
+
+.section-head__lead {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 56ch;
+}
+
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-decoration: none;
   font-weight: 600;
   border: none;
   border-radius: 4px;
   padding: 14px 30px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn--sm {
+  padding: 10px 18px;
+  font-size: 0.74rem;
 }
 
 .btn-primary {
-  background: var(--red);
-  color: var(--white);
+  background: var(--accent);
+  color: #fff;
 }
 
 .btn-primary:hover {
@@ -144,36 +264,25 @@ button {
 
 .btn-outline {
   background: transparent;
-  color: var(--white);
-  border: 1px solid var(--border);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
 }
 
 .btn-outline:hover {
-  border-color: var(--red);
-  color: var(--red);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Matches the crew headshot background red exactly (#ac1d21) */
 .btn-outline--crew {
-  border-color: #ac1d21;
-  color: #ac1d21;
+  border: 1px solid #ac1d21;
+  color: #ff5a63;
 }
 
 .btn-outline--crew:hover {
   background: #ac1d21;
   border-color: #ac1d21;
-  color: var(--white);
-}
-
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
